@@ -21,47 +21,72 @@ def predict_datapoint():
     if request.method == 'GET':
         return render_template('home.html')
 
-    else:
-        try:
-            data = CustomData(
-                gender=request.form.get('gender'),
-                race_ethnicity=request.form.get('ethnicity'),
-                parental_level_of_education=request.form.get(
-                    'parental_level_of_education'
-                ),
-                lunch=request.form.get('lunch'),
-                test_preparation_course=request.form.get(
-                    'test_preparation_course'
-                ),
-                reading_score=float(request.form.get('reading_score')),
-                writing_score=float(request.form.get('writing_score'))
-            )
+    try:
+        # Get input values from the form
+        gender = request.form.get('gender', '').strip()
+        ethnicity = request.form.get('ethnicity', '').strip()
+        parental_education = request.form.get(
+            'parental_level_of_education', ''
+        ).strip()
+        lunch = request.form.get('lunch', '').strip()
+        test_preparation = request.form.get(
+            'test_preparation_course', ''
+        ).strip()
 
-            pred_df = data.get_data_as_data_frame()
+        reading_score = request.form.get('reading_score', '').strip()
+        writing_score = request.form.get('writing_score', '').strip()
 
-            print(pred_df)
-            print("Before Prediction")
-
-            predict_pipeline = PredictPipeline()
-
-            print("Mid Prediction")
-
-            results = predict_pipeline.predict(pred_df)
-
-            print("After Prediction")
-
+        # Check for empty fields
+        if not all([
+            gender, ethnicity, parental_education,
+            lunch, test_preparation,
+            reading_score, writing_score
+        ]):
             return render_template(
                 'home.html',
-                results=results[0]
+                error="Please fill in all the fields."
             )
 
-        except (ValueError, TypeError) as e:
+        # Convert scores into numbers
+        reading_score = float(reading_score)
+        writing_score = float(writing_score)
+
+        # Validate score range
+        if not (0 <= reading_score <= 100 and
+                0 <= writing_score <= 100):
             return render_template(
                 'home.html',
-                error="Please enter valid reading and writing scores."
+                error="Scores must be between 0 and 100."
             )
+
+        # Create custom data object
+        data = CustomData(
+            gender=gender,
+            race_ethnicity=ethnicity,
+            parental_level_of_education=parental_education,
+            lunch=lunch,
+            test_preparation_course=test_preparation,
+            reading_score=reading_score,
+            writing_score=writing_score
+        )
+
+        pred_df = data.get_data_as_data_frame()
+
+        # Generate prediction
+        predict_pipeline = PredictPipeline()
+        results = predict_pipeline.predict(pred_df)
+
+        return render_template(
+            'home.html',
+            results=results[0]
+        )
+
+    except (ValueError, TypeError):
+        return render_template(
+            'home.html',
+            error="Please enter valid numerical scores."
+        )
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", debug=True)
-
+    app.run(host="0.0.0.0", debug=False)
