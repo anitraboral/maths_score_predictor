@@ -69,25 +69,20 @@ Hyperparameter tuning was also performed to improve model performance.
 ```text
 ml-project-1/
 │
+├── .ebextensions/
+├── .github/
 ├── artifacts/
-│   ├── model.pkl
-│   └── preprocessor.pkl
-│
+├── catboost_info/
 ├── notebook/
-│   └── data analysis and model training notebooks
-│
 ├── src/
-│   ├── components/
-│   ├── pipeline/
-│   └── ...
-│
 ├── templates/
-│   └── index.html
 │
+├── .gitignore
+├── README.md
 ├── app.py
 ├── requirements.txt
-├── setup.py
-└── README.md
+└── setup.py
+
 ```
 
 ## Running the Project Locally
