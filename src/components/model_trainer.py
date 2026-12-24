@@ -109,6 +109,7 @@ class ModelTrainer:
             predicted=best_model.predict(X_test)
 
             r2_square = r2_score(y_test, predicted)
+            print("R2 Score:", r2_square)
             return r2_square
             
 
